@@ -16,7 +16,7 @@ async def ask(question: str, folder: str):
         print("Tools:", ", ".join(tool.name for tool in (await client.list_tools()).tools))
         reply = await client.call_tool("search_notes", {"question": question, "limit": 3})
         for found in reply.structured_content["result"] or [{"note": "nothing found", "text": ""}]:
-            print(f"\n{found['note']}\n  {found['text']}")
+            print(f"\n{found['note']}\n  " + found["text"].replace("\n", "\n  "))
 
 
 if __name__ == "__main__":

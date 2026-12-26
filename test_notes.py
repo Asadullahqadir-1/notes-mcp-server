@@ -58,3 +58,10 @@ def test_a_new_note_is_saved_once_and_only_in_the_folder(notes, tmp_path):
     for title, text in (("...", "x"), ("Title", "  ")):
         with pytest.raises(NoteError, match="needs a title"):
             notes.add(title, text)
+
+
+def test_a_heading_is_shown_with_the_text_below_it(notes):
+    assert app.passages("# Router\n\n## Reset\n\nHold the button.\n\nWait.\n\n# Empty") == [
+        "# Router\n## Reset\nHold the button.", "Wait.", "# Empty"]
+    assert app.passages("#1 is not a heading\n\ntext") == ["#1 is not a heading", "text"]
+    assert notes.search("router")[0]["text"] == "# Router\nHold the reset button for 10 seconds."
