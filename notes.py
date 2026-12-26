@@ -5,6 +5,8 @@ from pathlib import Path
 from search import rank
 
 MAX_CHARS = 100_000
+# Windows cannot create files with these names
+WINDOWS_NAMES = {"con", "prn", "aux", "nul", *(f"{n}{i}" for n in ("com", "lpt") for i in range(1, 10))}
 
 
 class NoteError(Exception):
@@ -43,3 +45,20 @@ class Notes:
         # The name is searched too, so "router" finds router.md even if the text does not say it
         best = rank([f"{re.sub(r'[/_.-]', ' ', f['note'])} {f['text']}" for f in found], question)
         return [found[position] for _, position in best[:max(1, min(limit, 20))]]
+
+    def add(self, title: str, text: str) -> str:
+        """Save a new note and return its name. An existing note is never changed."""
+        stem = re.sub(r"[^\w]+", "-", title.lower()).strip("-_")[:60]
+        if not stem or not text.strip():
+            raise NoteError("A note needs a title and some text.")
+        if stem in WINDOWS_NAMES:
+            stem += "-note"
+        if len(text) > MAX_CHARS:
+            raise NoteError("That text is too long for one note.")
+        name = f"{stem}.md"
+        try:
+            with (self.folder / name).open("x", encoding="utf-8") as file:
+                file.write(f"# {' '.join(title.split())}\n\n{text.strip()}\n")
+        except FileExistsError:
+            raise NoteError(f"{name} already exists. Choose another title.") from None
+        return name

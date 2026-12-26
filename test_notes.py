@@ -44,3 +44,17 @@ def test_search_finds_the_right_paragraph(notes):
     assert notes.search("reset button")[0]["note"] == "router.md"
     assert notes.search("holiday in Hunza") == [] and notes.search("?!") == []
     assert len(notes.search("rice router", limit=0)) == 1
+
+
+def test_a_new_note_is_saved_once_and_only_in_the_folder(notes, tmp_path):
+    assert notes.add("Shopping:  Eid 2027!", "Dates\n") == "shopping-eid-2027.md"
+    assert notes.read("shopping-eid-2027.md") == "# Shopping: Eid 2027!\n\nDates\n"
+    with pytest.raises(NoteError, match="already exists"):
+        notes.add("shopping eid 2027", "other")
+    assert notes.add("../../secret", "x") == "secret.md"
+    assert notes.add("خریداری", "دودھ") == "خریداری.md"
+    assert notes.add("CON", "x") == "con-note.md"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["notes", "secret.txt"]
+    for title, text in (("...", "x"), ("Title", "  ")):
+        with pytest.raises(NoteError, match="needs a title"):
+            notes.add(title, text)
