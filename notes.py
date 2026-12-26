@@ -1,5 +1,8 @@
 """A folder of .md and .txt notes. Nothing outside the folder can be read or written."""
+import re
 from pathlib import Path
+
+from search import rank
 
 MAX_CHARS = 100_000
 
@@ -29,3 +32,14 @@ class Notes:
             raise NoteError(f"There is no note called {name}. Use list_notes to see the names.")
         text = (self.folder / name).read_text(encoding="utf-8-sig", errors="replace")
         return text if len(text) <= MAX_CHARS else text[:MAX_CHARS] + "\n\n(The rest was left out, because this note is very long.)"
+
+    def search(self, question: str, limit: int = 5) -> list[dict[str, str]]:
+        """The paragraphs that fit the question best, each with the name of its note."""
+        found = []
+        for name in self.names():
+            for paragraph in re.split(r"\n\s*\n", self.read(name)):
+                if paragraph.strip():
+                    found.append({"note": name, "text": paragraph.strip()[:1000]})
+        # The name is searched too, so "router" finds router.md even if the text does not say it
+        best = rank([f"{re.sub(r'[/_.-]', ' ', f['note'])} {f['text']}" for f in found], question)
+        return [found[position] for _, position in best[:max(1, min(limit, 20))]]

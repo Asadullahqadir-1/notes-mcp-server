@@ -37,3 +37,10 @@ def test_a_very_long_note_is_cut(notes, monkeypatch):
 def test_missing_folder(tmp_path):
     with pytest.raises(NoteError, match="no folder"):
         Notes(tmp_path / "nowhere")
+
+
+def test_search_finds_the_right_paragraph(notes):
+    assert notes.search("How long do I cook rice?")[0] == {"note": "food/rice.txt", "text": "Cook it for 12 minutes."}
+    assert notes.search("reset button")[0]["note"] == "router.md"
+    assert notes.search("holiday in Hunza") == [] and notes.search("?!") == []
+    assert len(notes.search("rice router", limit=0)) == 1
