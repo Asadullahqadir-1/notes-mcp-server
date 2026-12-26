@@ -40,18 +40,25 @@ class Notes:
     def names(self) -> list[str]:
         return sorted(p.relative_to(self.folder).as_posix() for p in self.folder.rglob("*") if self._allowed(p))
 
-    def read(self, name: str) -> str:
+    def _whole(self, name: str) -> str:
+        return (self.folder / name).read_text(encoding="utf-8-sig", errors="replace")
+
+    def read(self, name: str, part: int = 1) -> str:
         # Comparing with the real list means that "../secret.txt" or "C:/secret.txt" can never match
         if name not in self.names():
             raise NoteError(f"There is no note called {name}. Use list_notes to see the names.")
-        text = (self.folder / name).read_text(encoding="utf-8-sig", errors="replace")
-        return text if len(text) <= MAX_CHARS else text[:MAX_CHARS] + "\n\n(The rest was left out, because this note is very long.)"
+        text = self._whole(name)
+        parts = max(1, -(-len(text) // MAX_CHARS))
+        if not 1 <= part <= parts:
+            raise NoteError(f"{name} has {parts} part(s).")
+        text = text[(part - 1) * MAX_CHARS:part * MAX_CHARS]
+        return text if parts == 1 else f"{text}\n\n(This is part {part} of {parts}, because the note is very long.)"
 
     def search(self, question: str, limit: int = 5) -> list[dict[str, str]]:
         """The paragraphs that fit the question best, each with the name of its note."""
         found = []
         for name in self.names():
-            found += [{"note": name, "text": text[:1000]} for text in passages(self.read(name))]
+            found += [{"note": name, "text": text[:1000]} for text in passages(self._whole(name))]
         # The name is searched too, so "router" finds router.md even if the text does not say it
         best = rank([f"{re.sub(r'[/_.-]', ' ', f['note'])} {f['text']}" for f in found], question)
         return [found[position] for _, position in best[:max(1, min(limit, 20))]]

@@ -30,10 +30,10 @@ def make_server(notes: Notes, read_only: bool = False) -> MCPServer:
         return notes.search(question, limit)
 
     @server.tool(annotations=READS)
-    def read_note(name: str) -> str:
-        """Read one whole note. Use a name from list_notes or search_notes."""
+    def read_note(name: str, part: int = 1) -> str:
+        """Read one note. Use a name from list_notes or search_notes. A very long note comes in parts."""
         try:
-            return notes.read(name)
+            return notes.read(name, part)
         except NoteError as e:
             raise ToolError(str(e)) from None
 

@@ -30,9 +30,9 @@ def test_nothing_outside_the_folder_can_be_read(notes, tmp_path):
     assert "link.txt" not in notes.names()
 
 
-def test_a_very_long_note_is_cut(notes, monkeypatch):
+def test_a_very_long_note_comes_in_parts(notes, monkeypatch):
     monkeypatch.setattr(app, "MAX_CHARS", 8)
-    assert notes.read("router.md").startswith("# Router\n\n(The rest")
+    assert notes.read("router.md").startswith("# Router\n\n(This is part 1 of ")
 
 
 def test_missing_folder(tmp_path):
@@ -73,3 +73,13 @@ def test_plural_and_singular_find_each_other(notes):
     assert notes.search("minute")[0]["text"] == "Cook it for 12 minutes."
     assert [singular(w) for w in "batteries boxes watches classes buttons bus glass this gas news".split()] == [
         "battery", "box", "watch", "class", "button", "bus", "glass", "this", "gas", "new"]
+
+
+def test_every_part_of_a_long_note_can_be_read_and_searched(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "MAX_CHARS", 10)
+    (tmp_path / "long.md").write_text("0123456789\n\nzebra crossing", encoding="utf-8")
+    notes = Notes(tmp_path)
+    assert "".join(notes.read("long.md", part).split("\n\n(This is")[0] for part in (1, 2, 3)) == "0123456789\n\nzebra crossing"
+    assert notes.search("zebra")[0]["note"] == "long.md"
+    with pytest.raises(NoteError, match="3 part"):
+        notes.read("long.md", 4)
