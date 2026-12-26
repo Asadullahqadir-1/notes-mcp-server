@@ -75,6 +75,6 @@ The tests (`pytest`) start the real program and connect to it with a real MCP cl
 
 ## Limits
 
-- Search matches words, not meanings: "car" does not find "vehicle".
+- Search matches words (singular or plural), not meanings: "car" does not find "vehicle".
 - Files are read again for each search, so it suits hundreds of notes rather than many thousands.
 - It has been tested with the official MCP client, not yet inside a desktop AI app.
