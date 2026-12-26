@@ -2,6 +2,7 @@ import pytest
 
 import notes as app
 from notes import NoteError, Notes
+from search import singular
 
 
 @pytest.fixture
@@ -65,3 +66,10 @@ def test_a_heading_is_shown_with_the_text_below_it(notes):
         "# Router\n## Reset\nHold the button.", "Wait.", "# Empty"]
     assert app.passages("#1 is not a heading\n\ntext") == ["#1 is not a heading", "text"]
     assert notes.search("router")[0]["text"] == "# Router\nHold the reset button for 10 seconds."
+
+
+def test_plural_and_singular_find_each_other(notes):
+    assert notes.search("routers")[0]["note"] == "router.md"
+    assert notes.search("minute")[0]["text"] == "Cook it for 12 minutes."
+    assert [singular(w) for w in "batteries boxes watches classes buttons bus glass this gas news".split()] == [
+        "battery", "box", "watch", "class", "button", "bus", "glass", "this", "gas", "new"]

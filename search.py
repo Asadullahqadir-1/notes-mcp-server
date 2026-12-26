@@ -5,7 +5,18 @@ from collections import Counter
 
 
 def words(text: str) -> list[str]:
-    return re.findall(r"\w+", text.lower())
+    return [singular(word) for word in re.findall(r"\w+", text.lower())]
+
+
+def singular(word: str) -> str:
+    """Let "routers" find "router" and "batteries" find "battery". Short words such as "bus" stay as they are."""
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 4 and word.endswith(("ches", "shes", "sses", "xes")):
+        return word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return word
 
 
 def rank(passages: list[str], question: str, k: float = 1.5, b: float = 0.75) -> list[tuple[float, int]]:
