@@ -1,5 +1,6 @@
 """These tests connect a real MCP client, as an AI app would."""
 import asyncio
+import os
 import sys
 from pathlib import Path
 
@@ -29,7 +30,7 @@ def test_an_app_can_search_read_and_add(folder):
     tools, replies = use(make_server(Notes(folder)),
                          ("search_notes", {"question": "reset the router"}), ("read_note", {"name": "router.md"}),
                          ("add_note", {"title": "Wifi", "text": "Channel 6"}), ("list_notes", {}))
-    assert tools == ["list_notes", "search_notes", "read_note", "add_note"]
+    assert tools == ["list_notes", "search_notes", "read_note", "recent_notes", "add_note"]
     assert not any(r.is_error for r in replies)
     assert replies[0].structured_content["result"][0]["note"] == "router.md"
     assert "10 seconds" in replies[1].content[0].text
@@ -52,3 +53,12 @@ def test_the_real_program_works(folder):
     program = StdioServerParameters(command=sys.executable, args=[str(Path(__file__).with_name("server.py")), str(folder)])
     _, replies = use(program, ("search_notes", {"question": "reset"}))
     assert replies[0].structured_content["result"] == [{"note": "router.md", "text": "Hold the reset button for 10 seconds."}]
+
+
+def test_an_app_can_ask_what_changed_last(folder):
+    (folder / "old.md").write_text("x", encoding="utf-8")
+    os.utime(folder / "old.md", (1_600_000_000, 1_600_000_000))
+    _, replies = use(make_server(Notes(folder)), ("recent_notes", {}), ("recent_notes", {"limit": 1}))
+    assert [n["note"] for n in replies[0].structured_content["result"]] == ["router.md", "old.md"]
+    assert replies[0].structured_content["result"][1]["changed"].startswith("2020-09-1")
+    assert len(replies[1].structured_content["result"]) == 1

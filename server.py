@@ -37,6 +37,11 @@ def make_server(notes: Notes, read_only: bool = False) -> MCPServer:
         except NoteError as e:
             raise ToolError(str(e)) from None
 
+    @server.tool(annotations=READS)
+    def recent_notes(limit: int = 5) -> list[dict[str, str]]:
+        """List the notes that were changed last, newest first, with the date and time. Returns up to 20."""
+        return notes.recent(limit)
+
     if not read_only:
         @server.tool(annotations=ADDS)
         def add_note(title: str, text: str) -> str:

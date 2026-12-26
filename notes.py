@@ -1,5 +1,6 @@
 """A folder of .md and .txt notes. Nothing outside the folder can be read or written."""
 import re
+from datetime import datetime
 from pathlib import Path
 
 from search import rank
@@ -54,6 +55,12 @@ class Notes:
         # The name is searched too, so "router" finds router.md even if the text does not say it
         best = rank([f"{re.sub(r'[/_.-]', ' ', f['note'])} {f['text']}" for f in found], question)
         return [found[position] for _, position in best[:max(1, min(limit, 20))]]
+
+    def recent(self, limit: int = 5) -> list[dict[str, str]]:
+        """The notes that were changed last, newest first."""
+        changed = sorted(((self.folder / name).stat().st_mtime, name) for name in self.names())[::-1]
+        return [{"note": name, "changed": datetime.fromtimestamp(time).strftime("%Y-%m-%d %H:%M")}
+                for time, name in changed[:max(1, min(limit, 20))]]
 
     def add(self, title: str, text: str) -> str:
         """Save a new note and return its name. An existing note is never changed."""
