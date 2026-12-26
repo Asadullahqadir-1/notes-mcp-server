@@ -13,6 +13,17 @@ class NoteError(Exception):
     """Something the AI app should be told, such as a note that does not exist."""
 
 
+def passages(text: str) -> list[str]:
+    """The paragraphs of a note, each with the headings right above it. A heading alone answers nothing."""
+    result, headings = [], []
+    for paragraph in filter(None, (p.strip() for p in re.split(r"\n\s*\n", text))):
+        headings.append(paragraph)
+        if not all(re.match(r"#{1,6}\s", line) for line in paragraph.splitlines()):
+            result.append("\n".join(headings))
+            headings = []
+    return result + (["\n".join(headings)] if headings else [])
+
+
 class Notes:
     def __init__(self, folder):
         self.folder = Path(folder).resolve()
@@ -39,9 +50,7 @@ class Notes:
         """The paragraphs that fit the question best, each with the name of its note."""
         found = []
         for name in self.names():
-            for paragraph in re.split(r"\n\s*\n", self.read(name)):
-                if paragraph.strip():
-                    found.append({"note": name, "text": paragraph.strip()[:1000]})
+            found += [{"note": name, "text": text[:1000]} for text in passages(self.read(name))]
         # The name is searched too, so "router" finds router.md even if the text does not say it
         best = rank([f"{re.sub(r'[/_.-]', ' ', f['note'])} {f['text']}" for f in found], question)
         return [found[position] for _, position in best[:max(1, min(limit, 20))]]

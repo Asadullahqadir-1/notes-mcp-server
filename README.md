@@ -33,6 +33,7 @@ python try_it.py "how do I reset the router?"
 Tools: list_notes, search_notes, read_note, add_note
 
 router.md
+  # Router
   Hold the reset button for 10 seconds, then wait until the light is green.
 ```
 
