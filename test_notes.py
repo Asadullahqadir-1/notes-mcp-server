@@ -1,0 +1,39 @@
+import pytest
+
+import notes as app
+from notes import NoteError, Notes
+
+
+@pytest.fixture
+def notes(tmp_path):
+    folder = tmp_path / "notes"
+    for name, text in {"router.md": "# Router\n\nHold the reset button for 10 seconds.",
+                       "food/rice.txt": "Wash the rice.\n\nCook it for 12 minutes.",
+                       ".git/config.txt": "hidden", "photo.jpg": "not a note"}.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+    (tmp_path / "secret.txt").write_text("my password")
+    return Notes(folder)
+
+
+def test_only_notes_are_listed(notes):
+    assert notes.names() == ["food/rice.txt", "router.md"]
+    assert notes.read("food/rice.txt").startswith("Wash")
+
+
+def test_nothing_outside_the_folder_can_be_read(notes, tmp_path):
+    (notes.folder / "link.txt").symlink_to(tmp_path / "secret.txt")
+    for name in ("../secret.txt", str(tmp_path / "secret.txt"), "food/../../secret.txt", "link.txt", ".git/config.txt", ""):
+        with pytest.raises(NoteError, match="no note"):
+            notes.read(name)
+    assert "link.txt" not in notes.names()
+
+
+def test_a_very_long_note_is_cut(notes, monkeypatch):
+    monkeypatch.setattr(app, "MAX_CHARS", 8)
+    assert notes.read("router.md").startswith("# Router\n\n(The rest")
+
+
+def test_missing_folder(tmp_path):
+    with pytest.raises(NoteError, match="no folder"):
+        Notes(tmp_path / "nowhere")
