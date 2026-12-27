@@ -40,6 +40,11 @@ class Notes:
     def names(self) -> list[str]:
         return sorted(p.relative_to(self.folder).as_posix() for p in self.folder.rglob("*") if self._allowed(p))
 
+    def inside(self, folder: str = "") -> list[str]:
+        """The notes in one folder and the folders inside it, or all notes."""
+        start = folder.replace("\\", "/").strip("/")
+        return [name for name in self.names() if not start or name.lower().startswith(start.lower() + "/")]
+
     def _whole(self, name: str) -> str:
         return (self.folder / name).read_text(encoding="utf-8-sig", errors="replace")
 

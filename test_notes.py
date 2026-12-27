@@ -88,3 +88,8 @@ def test_every_part_of_a_long_note_can_be_read_and_searched(tmp_path, monkeypatc
 def test_accents_make_no_difference(notes):
     notes.add("Trip", "Meet at the Café Zürich.")
     assert notes.search("cafe zurich")[0]["note"] == "trip.md"
+
+
+def test_notes_in_one_folder(notes):
+    assert notes.inside("Food/") == ["food/rice.txt"] == notes.inside("\\food")
+    assert notes.inside() == notes.names() and notes.inside("foo") == []
