@@ -1,11 +1,14 @@
 """BM25, the classic way to rank text by keywords: rare words count more, and long passages count less."""
 import math
 import re
+import unicodedata
 from collections import Counter
 
 
 def words(text: str) -> list[str]:
-    return [singular(word) for word in re.findall(r"\w+", text.lower())]
+    """Lower case and without accents, so that "cafe" finds "café". Arabic and Urdu vowel marks are ignored too."""
+    plain = "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
+    return [singular(word) for word in re.findall(r"\w+", plain)]
 
 
 def singular(word: str) -> str:

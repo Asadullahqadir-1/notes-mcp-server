@@ -83,3 +83,8 @@ def test_every_part_of_a_long_note_can_be_read_and_searched(tmp_path, monkeypatc
     assert notes.search("zebra")[0]["note"] == "long.md"
     with pytest.raises(NoteError, match="3 part"):
         notes.read("long.md", 4)
+
+
+def test_accents_make_no_difference(notes):
+    notes.add("Trip", "Meet at the Café Zürich.")
+    assert notes.search("cafe zurich")[0]["note"] == "trip.md"
