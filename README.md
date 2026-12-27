@@ -13,6 +13,7 @@ new tools, so one server works with every app that supports MCP.
 | `search_notes` | Finds the paragraphs that fit a question best |
 | `read_note` | Reads one note. A very long one comes in parts. |
 | `outline_note` | Lists the headings of one note |
+| `list_tags` | Lists every `#tag` and the notes that have it |
 | `list_notes` | Lists the names of all notes, or of those in one folder |
 | `recent_notes` | Lists the notes that were changed last |
 | `add_note` | Saves a new note. Not offered with `--read-only`. |

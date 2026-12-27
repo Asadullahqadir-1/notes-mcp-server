@@ -100,3 +100,10 @@ def test_outline_shows_headings_but_not_code_comments(notes):
     assert notes.outline("long.md") == ["Car", "  Oil", "  Tyres"]
     with pytest.raises(NoteError, match="no note"):
         notes.outline("../secret.txt")
+
+
+def test_tags(notes):
+    notes.add("Trip", "Plan #travel and #Food. Colour #ff00aa, see page#top and issue #12.")
+    (notes.folder / "food" / "tea.md").write_text("#food")
+    assert notes.tags() == {"food": ["food/tea.md", "trip.md"], "travel": ["trip.md"]}
+    assert notes.tags("#Travel") == {"travel": ["trip.md"]} and notes.tags("none") == {}

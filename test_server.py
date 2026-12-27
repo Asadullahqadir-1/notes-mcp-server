@@ -30,7 +30,7 @@ def test_an_app_can_search_read_and_add(folder):
     tools, replies = use(make_server(Notes(folder)),
                          ("search_notes", {"question": "reset the router"}), ("read_note", {"name": "router.md"}),
                          ("add_note", {"title": "Wifi", "text": "Channel 6"}), ("list_notes", {}))
-    assert tools == ["list_notes", "search_notes", "read_note", "outline_note", "recent_notes", "add_note"]
+    assert tools == ["list_notes", "search_notes", "read_note", "outline_note", "list_tags", "recent_notes", "add_note"]
     assert not any(r.is_error for r in replies)
     assert replies[0].structured_content["result"][0]["note"] == "router.md"
     assert "10 seconds" in replies[1].content[0].text

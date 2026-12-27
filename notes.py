@@ -78,6 +78,16 @@ class Notes:
         best = rank([f"{re.sub(r'[/_.-]', ' ', f['note'])} {f['text']}" for f in found], question)
         return [found[position] for _, position in best[:max(1, min(limit, 20))]]
 
+    def tags(self, tag: str = "") -> dict[str, list[str]]:
+        """Every #tag with its notes, or only one tag. Colours such as #ff0000 and links such as page#top are not tags."""
+        found: dict[str, list[str]] = {}
+        for name in self.names():
+            for word in sorted({w.lower() for w in re.findall(r"(?<![\w/#&])#([^\W\d_][\w-]*)", self._whole(name))}):
+                if not re.fullmatch(r"[0-9a-f]{6}", word):
+                    found.setdefault(word, []).append(name)
+        wanted = tag.lower().lstrip("#")
+        return {k: found[k] for k in sorted(found) if not wanted or k == wanted}
+
     def recent(self, limit: int = 5) -> list[dict[str, str]]:
         """The notes that were changed last, newest first."""
         changed = sorted(((self.folder / name).stat().st_mtime, name) for name in self.names())[::-1]

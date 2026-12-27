@@ -46,6 +46,11 @@ def make_server(notes: Notes, read_only: bool = False) -> MCPServer:
             raise ToolError(str(e)) from None
 
     @server.tool(annotations=READS)
+    def list_tags(tag: str = "") -> dict[str, list[str]]:
+        """List every #tag and the notes that have it, or the notes for one tag."""
+        return notes.tags(tag)
+
+    @server.tool(annotations=READS)
     def recent_notes(limit: int = 5) -> list[dict[str, str]]:
         """List the notes that were changed last, newest first, with the date and time. Returns up to 20."""
         return notes.recent(limit)
