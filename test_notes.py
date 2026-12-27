@@ -93,3 +93,10 @@ def test_accents_make_no_difference(notes):
 def test_notes_in_one_folder(notes):
     assert notes.inside("Food/") == ["food/rice.txt"] == notes.inside("\\food")
     assert notes.inside() == notes.names() and notes.inside("foo") == []
+
+
+def test_outline_shows_headings_but_not_code_comments(notes):
+    (notes.folder / "long.md").write_text("# Car\n\n## Oil ##\n\n```\n# not a heading\n```\n\n#hashtag\n## Tyres\n")
+    assert notes.outline("long.md") == ["Car", "  Oil", "  Tyres"]
+    with pytest.raises(NoteError, match="no note"):
+        notes.outline("../secret.txt")

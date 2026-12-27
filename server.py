@@ -38,6 +38,14 @@ def make_server(notes: Notes, read_only: bool = False) -> MCPServer:
             raise ToolError(str(e)) from None
 
     @server.tool(annotations=READS)
+    def outline_note(name: str) -> list[str]:
+        """List the headings of one note. Useful before reading a long one."""
+        try:
+            return notes.outline(name)
+        except NoteError as e:
+            raise ToolError(str(e)) from None
+
+    @server.tool(annotations=READS)
     def recent_notes(limit: int = 5) -> list[dict[str, str]]:
         """List the notes that were changed last, newest first, with the date and time. Returns up to 20."""
         return notes.recent(limit)

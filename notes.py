@@ -59,6 +59,16 @@ class Notes:
         text = text[(part - 1) * MAX_CHARS:part * MAX_CHARS]
         return text if parts == 1 else f"{text}\n\n(This is part {part} of {parts}, because the note is very long.)"
 
+    def outline(self, name: str) -> list[str]:
+        """The headings of a note, indented by level, so an app can see what is in a long note before it reads it."""
+        self.read(name)  # refuses anything that is not a note
+        found, code = [], False
+        for line in self._whole(name).splitlines():
+            code ^= line.lstrip().startswith("```")  # a # inside a block of code is a comment, not a heading
+            if not code and (m := re.match(r"(#{1,6})\s+(.+?)\s*#*$", line)):
+                found.append("  " * (len(m[1]) - 1) + m[2])
+        return found
+
     def search(self, question: str, limit: int = 5) -> list[dict[str, str]]:
         """The paragraphs that fit the question best, each with the name of its note."""
         found = []
