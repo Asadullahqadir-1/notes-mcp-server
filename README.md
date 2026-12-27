@@ -33,7 +33,7 @@ python try_it.py "how do I reset the router?"
 ```
 
 ```
-Tools: list_notes, search_notes, read_note, add_note
+Tools: list_notes, search_notes, read_note, outline_note, list_tags, recent_notes, add_note
 
 router.md
   # Router
