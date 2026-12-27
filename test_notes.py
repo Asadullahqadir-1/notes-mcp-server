@@ -107,3 +107,10 @@ def test_tags(notes):
     (notes.folder / "food" / "tea.md").write_text("#food")
     assert notes.tags() == {"food": ["food/tea.md", "trip.md"], "travel": ["trip.md"]}
     assert notes.tags("#Travel") == {"travel": ["trip.md"]} and notes.tags("none") == {}
+
+
+def test_a_wrong_name_gets_a_suggestion(notes):
+    with pytest.raises(NoteError, match="Did you mean router.md?"):
+        notes.read("Router")
+    with pytest.raises(NoteError, match="Use list_notes"):
+        notes.read("zzzz")

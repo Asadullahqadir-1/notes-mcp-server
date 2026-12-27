@@ -1,4 +1,5 @@
 """A folder of .md and .txt notes. Nothing outside the folder can be read or written."""
+import difflib
 import re
 from datetime import datetime
 from pathlib import Path
@@ -51,7 +52,9 @@ class Notes:
     def read(self, name: str, part: int = 1) -> str:
         # Comparing with the real list means that "../secret.txt" or "C:/secret.txt" can never match
         if name not in self.names():
-            raise NoteError(f"There is no note called {name}. Use list_notes to see the names.")
+            close = difflib.get_close_matches(name.lower(), self.names(), 3, 0.5)
+            hint = f"Did you mean {' or '.join(close)}?" if close else "Use list_notes to see the names."
+            raise NoteError(f"There is no note called {name}. {hint}")
         text = self._whole(name)
         parts = max(1, -(-len(text) // MAX_CHARS))
         if not 1 <= part <= parts:
